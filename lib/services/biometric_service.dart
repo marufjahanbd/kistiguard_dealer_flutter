@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:local_auth/local_auth.dart';
-import 'package:local_auth/error_handling.dart' as auth_error;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class BiometricService {
@@ -16,7 +16,7 @@ class BiometricService {
 
   Future<void> _init() async {
     final canCheck = await _localAuth.canCheckBiometrics;
-    final types = await _localAuth.getAvailableBiometrics;
+    final types = await _localAuth.getAvailableBiometrics();
 
     _canCheckBiometrics = canCheck;
     _availableBiometrics = types.where((type) {
@@ -45,9 +45,9 @@ class BiometricService {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: reason,
-        options: AuthenticationOptions(
+        options: const AuthenticationOptions(
           biometricOnly: true,
-          useErrorDialog: true,
+          useErrorDialogs: true,
           stickyAuth: true,
           sensitiveTransaction: true,
         ),
@@ -61,10 +61,7 @@ class BiometricService {
         onFailed();
         return false;
       }
-    } on auth_error.NotAvailableException {
-      onError();
-      return false;
-    } on auth_error.PermanentErrorException {
+    } on PlatformException {
       onError();
       return false;
     } catch (e) {

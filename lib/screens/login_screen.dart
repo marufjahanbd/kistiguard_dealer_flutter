@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
+import '../services/biometric_service.dart';
 import 'main_nav_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -67,8 +68,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // Biometric not available or failed
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('বায়োমেট্রিক প্রমাণীকরণ উপলব্ধ নেই'),
+            SnackBar(
+              content: const Text('বায়োমেট্রিক প্রমাণীকরণ উপলব্ধ নেই'),
               backgroundColor: Colors.red.shade700,
             ),
           );
@@ -78,8 +79,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // Biometric failed
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('বায়োমেট্রিক প্রমাণীকরণ ব্যর্থ'),
+            SnackBar(
+              content: const Text('বায়োমেট্রিক প্রমাণীকরণ ব্যর্থ'),
               backgroundColor: Colors.red.shade700,
             ),
           );
@@ -89,8 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!authenticated && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('বায়োমেট্রিক প্রমাণীকরণ ব্যর্থ'),
+        SnackBar(
+          content: const Text('বায়োমেট্রিক প্রমাণীকরণ ব্যর্থ'),
           backgroundColor: Colors.red.shade700,
         ),
       );
