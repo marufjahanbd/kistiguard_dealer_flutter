@@ -118,16 +118,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun authenticateBiometric(title: String, subtitle: String, isEnrollment: Boolean, result: MethodChannel.Result) {
+    private fun authenticateBiometric(title: String, subtitle: String, isEnrollment: Boolean, channelResult: MethodChannel.Result) {
         val executor = ContextCompat.getMainExecutor(this)
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationError(errorCode: Int, errorString: CharSequence) {
                 super.onAuthenticationError(errorCode, errorString)
-                result.error("BIOMETRIC_ERROR", errorString.toString(), null)
+                channelResult.error("BIOMETRIC_ERROR", errorString.toString(), null)
             }
 
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                super.onAuthenticationSucceeded(result)
+            override fun onAuthenticationSucceeded(authResult: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(authResult)
                 // Generate or retrieve bio token
                 val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 var bioToken = prefs.getString(KEY_BIO_TOKEN, null)
@@ -136,12 +136,12 @@ class MainActivity : FlutterActivity() {
                     bioToken = "bio_native_" + (aid ?: UUID.randomUUID().toString().replace("-", ""))
                     prefs.edit().putString(KEY_BIO_TOKEN, bioToken).apply()
                 }
-                result.success(bioToken)
+                channelResult.success(bioToken)
             }
 
             override fun onAuthenticationFailed() {
                 super.onAuthenticationFailed()
-                result.error("BIOMETRIC_FAILED", "Authentication failed", null)
+                channelResult.error("BIOMETRIC_FAILED", "Authentication failed", null)
             }
         }
 
@@ -155,7 +155,7 @@ class MainActivity : FlutterActivity() {
             )
             .build()
 
-        BiometricPrompt(this, executor, callback).authenticate(promptInfo)
+        BiometricPrompt(this@MainActivity, executor, callback).authenticate(promptInfo)
     }
 
     private fun handleSpecialUrl(url: String): Boolean {
