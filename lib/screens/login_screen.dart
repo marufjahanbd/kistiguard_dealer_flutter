@@ -17,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _showServerError = false;
   final BiometricService _biometricService = BiometricService();
 
   @override
@@ -41,16 +40,12 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => MainNavScreen(authService: widget.authService)),
       );
-    } else {
-      setState(() {
-        _showServerError = true;
-      });
     }
   }
 
   Future<void> _loginWithBiometric() async {
     final authenticated = await _biometricService.authenticate(
-      reason: 'কিসতিগার্ড লগইন জন্য বায়োমেট্রিক প্রমাণীকরণ',
+      reason: 'কিসতিগার্ড লগইন জন্য ফিঙ্গারপ্রিন্ট',
       isEnrollment: false,
       onSuccess: () {
         if (mounted) {
@@ -63,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('বায়োমেট্রিক প্রমাণীকরণ উপলব্ধ নেই'),
+              content: Text('বায়োমেট্রিক উপলব্ধ নেই'),
               backgroundColor: Colors.red,
             ),
           );
@@ -93,13 +88,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = widget.authService.isLoading;
+    final isLoading = false;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
@@ -107,41 +102,13 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top header bar
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'কিসতিগার্ড সিকিউরিটি পোর্টাল',
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 14,
-                          color: const Color(0xFF6B7280),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E3A8A),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.language, size: 16, color: Colors.white),
-                            SizedBox(width: 4),
-                            Text('EN', style: TextStyle(color: Colors.white, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
 
                   // KG Logo
                   Center(
                     child: Container(
-                      width: 80,
-                      height: 80,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
                         color: const Color(0xFF1E3A8A),
                         borderRadius: BorderRadius.circular(20),
@@ -166,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   // App title
                   Center(
@@ -174,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'KistiGuard Dealer',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
-                        fontSize: 24,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFF1F2937),
                       ),
@@ -182,18 +149,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 4),
                   Center(
-                    child: Text(
-                      'ডিলার কি ম্যানেজমেন্ট অ্যাপ',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.hindSiliguri(
-                        fontSize: 14,
-                        color: const Color(0xFF6B7280),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFDBEAFE)),
+                      ),
+                      child: Text(
+                        'স্মার্ট কিস্তি ও ডিভাইস সুরক্ষা',
+                        style: GoogleFonts.hindSiliguri(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF1D4ED8),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
 
-                  // Login heading
+                  // Login Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -227,89 +202,63 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: const Color(0xFF6B7280),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
-                  // Biometric section
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFBBF7D0)),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.fingerprint, color: Color(0xFF059669), size: 24),
-                            const SizedBox(width: 12),
-                            const Icon(Icons.sentiment_very_satisfied, color: Color(0xFF059669), size: 24),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'বায়োমেট্রিক অ্যানালক',
-                                style: GoogleFonts.hindSiliguri(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF065F46),
-                                ),
-                              ),
-                            ),
-                          ],
+                  // Biometric Fingerprint Icon Button
+                  Center(
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _loginWithBiometric,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF059669),
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'ফোনে ফিঙ্গারপ্রিন্ট দিয়ে লগইন করুন। এটাই সহজ ও নিরাপদ।',
-                          style: GoogleFonts.hindSiliguri(
-                            fontSize: 12,
-                            color: const Color(0xFF047857),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: ElevatedButton.icon(
-                            onPressed: _loginWithBiometric,
-                            icon: const Icon(Icons.fingerprint, color: Colors.white, size: 20),
-                            label: const Text(
-                              'কিরারিন্টি / কে ফান করুন',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF059669),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                        ),
-                      ],
+                        child: const Icon(Icons.fingerprint, color: Colors.white, size: 28),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
 
-                  // Password instruction
+                  // Divider
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: const Color(0xFFE5E7EB))),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'অথবা পাসওয়ার্ড দিয়ে',
+                          style: GoogleFonts.hindSiliguri(
+                            fontSize: 13,
+                            color: const Color(0xFF9CA3AF),
+                          ),
+                        ),
+                      ),
+                      Expanded(child: Divider(color: const Color(0xFFE5E7EB))),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Phone/Email Field
                   Text(
-                    'আপনার পাসওয়ার্ড দিন',
+                    'ফোন নম্বর বা ইমেইল',
                     style: GoogleFonts.hindSiliguri(
                       fontSize: 13,
+                      fontWeight: FontWeight.w500,
                       color: const Color(0xFF6B7280),
                     ),
                   ),
                   const SizedBox(height: 8),
-
-                  // Phone/Email field
                   TextFormField(
                     controller: _loginController,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     style: const TextStyle(fontSize: 16, color: Color(0xFF111827)),
                     decoration: InputDecoration(
-                      hintText: '01811111111 বা dealer@kistiguard.com',
-                      hintStyle: const TextStyle(fontSize: 16, color: Color(0xFF9CA3AF)),
+                      hintText: '017XXXXXXXX অথবা dealer@example.com',
+                      hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF)),
                       prefixIcon: const Icon(Icons.person_outline, color: Color(0xFF6B7280), size: 20),
                       filled: true,
                       fillColor: Colors.white,
@@ -332,25 +281,37 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Password field
+                  // Password Field
+                  Text(
+                    'পাসওয়ার্ড',
+                    style: GoogleFonts.hindSiliguri(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF6B7280),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _handleLogin(),
-                    style: const TextStyle(fontSize: 16, color: Color(0xFF111827)),
+                    style: const TextStyle(fontSize: 16, color: Color(0xFF111827), fontFamily: 'monospace'),
                     decoration: InputDecoration(
-                      hintText: '••••••••',
-                      hintStyle: const TextStyle(fontSize: 16, color: Color(0xFF9CA3AF)),
+                      hintText: 'আপনার পাসওয়ার্ড লিখুন',
+                      hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF), fontFamily: 'sans-serif'),
                       prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF6B7280), size: 20),
                       suffixIcon: GestureDetector(
                         onTap: () => setState(() => _obscurePassword = !_obscurePassword),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
-                          child: Icon(
-                            _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                            color: const Color(0xFF6B7280),
-                            size: 20,
+                          child: Text(
+                            _obscurePassword ? 'SHOW' : 'HIDE',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF6B7280),
+                            ),
                           ),
                         ),
                       ),
@@ -373,9 +334,51 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
 
-                  // Login button
+                  // Remember & Forgot
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: false,
+                            onChanged: (val) {},
+                            activeColor: const Color(0xFF2563EB),
+                            side: const BorderSide(color: Color(0xFFD1D5DB)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                          ),
+                          Text(
+                            'আমাকে মনে রাখুন',
+                            style: GoogleFonts.hindSiliguri(
+                              fontSize: 14,
+                              color: const Color(0xFF475569),
+                            ),
+                          ),
+                        ],
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'পাসওয়ার্ড ভুলে গেছেন?',
+                          style: GoogleFonts.hindSiliguri(
+                            fontSize: 14,
+                            color: const Color(0xFF64748B),
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Login Button
                   SizedBox(
                     width: double.infinity,
                     height: 52,
@@ -385,30 +388,21 @@ class _LoginScreenState extends State<LoginScreen> {
                         backgroundColor: const Color(0xFF2563EB),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: isLoading
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.login_rounded, size: 20, color: Colors.white),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'লগইন করুন',
-                                  style: GoogleFonts.hindSiliguri(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.login_rounded, size: 20, color: Colors.white),
+                          const SizedBox(width: 8),
+                          Text(
+                            'লগইন করুন',
+                            style: GoogleFonts.hindSiliguri(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -462,7 +456,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
 
                   // Footer
                   Center(
