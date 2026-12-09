@@ -17,6 +17,7 @@ import androidx.annotation.NonNull
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import java.util.UUID
 import java.util.concurrent.Executor
 
@@ -155,7 +156,7 @@ class MainActivity : FlutterActivity() {
             )
             .build()
 
-        BiometricPrompt(this@MainActivity, executor, callback).authenticate(promptInfo)
+        BiometricPrompt(this as FragmentActivity, executor, callback).authenticate(promptInfo)
     }
 
     private fun handleSpecialUrl(url: String): Boolean {
